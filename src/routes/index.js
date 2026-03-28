@@ -1,10 +1,10 @@
 const express = require('express');
 const authRoutes = require('./authRoutes');
-const productRoutes = require('./productRoutes');
+const itemRoutes = require('./itemRoutes');
 
 const router = express.Router();
 
 router.use('/auth', authRoutes);
-router.use('/products', productRoutes);
+router.use('/items', itemRoutes);
 
 module.exports = router;
