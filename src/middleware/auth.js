@@ -4,8 +4,8 @@ const AppError = require('../utils/AppError');
 const config = require('../config/env');
 
 /**
- * Reads Authorization: Bearer <token>, verifies JWT, loads user, attaches req.user.
- * Use on any route that should only work for logged-in users.
+ * Authorization: Bearer <token>. Verifies JWT and attaches req.user.
+ * Missing header → AppError. JWT problems → passed to global handler (JsonWebTokenError / TokenExpiredError).
  */
 async function protect(req, res, next) {
   try {
@@ -15,12 +15,7 @@ async function protect(req, res, next) {
     }
 
     const token = header.slice(7);
-    let decoded;
-    try {
-      decoded = jwt.verify(token, config.jwtSecret);
-    } catch {
-      throw new AppError('Invalid or expired token', 401);
-    }
+    const decoded = jwt.verify(token, config.jwtSecret);
 
     const user = await User.findById(decoded.sub);
     if (!user) {

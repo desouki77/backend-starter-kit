@@ -1,6 +1,10 @@
 /**
- * Operational errors we throw on purpose (bad input, auth failures, etc.).
- * The global error handler turns these into JSON responses with the right status code.
+ * Operational errors: invalid login, not found, bad client input, etc.
+ * The global error handler maps these to JSON with the correct HTTP status.
+ *
+ * @property {string} message - User-facing message (safe to show in API responses)
+ * @property {number} statusCode - HTTP status (e.g. 400, 404, 401)
+ * @property {boolean} isOperational - Distinguishes expected errors from programmer bugs
  */
 class AppError extends Error {
   constructor(message, statusCode = 500) {

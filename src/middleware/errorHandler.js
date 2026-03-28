@@ -1,13 +1,15 @@
 const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
 const AppError = require('../utils/AppError');
 const config = require('../config/env');
 
+const isDev = config.nodeEnv === 'development';
+
 /**
- * Express error-handling middleware (must have 4 parameters).
- * Converts known error types into consistent JSON responses.
+ * Express error-handling middleware (four arguments).
+ * All errors become: { success: false, message } (+ optional fields in development).
  */
-// eslint-disable-next-line no-unused-vars
-function errorHandler(err, req, res, next) {
+function errorHandler(err, req, res, _next) {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal server error';
 
@@ -29,15 +31,32 @@ function errorHandler(err, req, res, next) {
     message = `Invalid ${err.path || 'id'}`;
   }
 
-  if (!(err instanceof AppError) && statusCode === 500) {
-    message = config.nodeEnv === 'production' ? 'Something went wrong' : message;
+  // TokenExpiredError extends JsonWebTokenError — check subclass first
+  if (err instanceof jwt.TokenExpiredError) {
+    statusCode = 401;
+    message = 'Token expired';
+  } else if (err instanceof jwt.JsonWebTokenError) {
+    statusCode = 401;
+    message = 'Invalid token';
   }
 
-  res.status(statusCode).json({
+  const isOperational = err instanceof AppError && err.isOperational;
+  const isServerBug = statusCode === 500 && !isOperational;
+
+  if (isServerBug) {
+    message = isDev ? message : 'Something went wrong';
+  }
+
+  const body = {
     success: false,
     message,
-    ...(config.nodeEnv !== 'production' && err.stack && { stack: err.stack.split('\n') }),
-  });
+  };
+
+  if (isDev && isServerBug && err.stack) {
+    body.details = err.stack.split('\n').map((line) => line.trim());
+  }
+
+  res.status(statusCode).json(body);
 }
 
 module.exports = errorHandler;

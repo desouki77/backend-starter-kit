@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b7e4a1c2-9d3f-4e8a-b1c2-backend-starter",
     "name": "Backend Starter API",
-    "description": "Express + MongoDB starter: health, auth (JWT), and generic items CRUD.\n\n**Flow:** Run Register or Login (saves `token`). Run Create Item (saves `itemId`). Then Update/Delete Item.\n\nVariables: `baseUrl`, `token`, `itemId`, `testEmail`.",
+    "description": "Express + MongoDB starter: health, auth (JWT), and generic items CRUD.\n\n**Responses:** `{ success, data }` on success; `{ success: false, message }` on errors.\n\n**Flow:** Run Register or Login (saves `token`). Run Create Item (saves `itemId`). Then Update/Delete Item.\n\nVariables: `baseUrl`, `token`, `itemId`, `testEmail`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -39,7 +39,7 @@
                 { "key": "Content-Type", "value": "application/json; charset=utf-8" }
               ],
               "cookie": [],
-              "body": "{\n    \"ok\": true\n}"
+              "body": "{\n    \"success\": true,\n    \"data\": {\n        \"ok\": true\n    }\n}"
             }
           ]
         }
@@ -57,8 +57,9 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "    var j = pm.response.json();",
-                  "    if (j.token) pm.collectionVariables.set('token', j.token);",
-                  "    if (j.user && j.user.email) pm.collectionVariables.set('testEmail', j.user.email);",
+                  "    var d = j.data || {};",
+                  "    if (d.token) pm.collectionVariables.set('token', d.token);",
+                  "    if (d.user && d.user.email) pm.collectionVariables.set('testEmail', d.user.email);",
                   "}"
                 ],
                 "type": "text/javascript"
@@ -97,7 +98,7 @@
                 { "key": "Content-Type", "value": "application/json; charset=utf-8" }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2OWM4MGQxNTMyZjI5YzEzMTNhMmY2NWQiLCJpYXQiOjE3NzQ3MTgyMzEsImV4cCI6MTc3NTMyMzAzMX0.example\",\n    \"user\": {\n        \"id\": \"69c80d1532f29c1313a2f65d\",\n        \"name\": \"Demo User\",\n        \"email\": \"demo@example.com\"\n    }\n}"
+              "body": "{\n    \"success\": true,\n    \"data\": {\n        \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2OWM4MGQxNTMyZjI5YzEzMTNhMmY2NWQiLCJpYXQiOjE3NzQ3MTgyMzEsImV4cCI6MTc3NTMyMzAzMX0.example\",\n        \"user\": {\n            \"id\": \"69c80d1532f29c1313a2f65d\",\n            \"name\": \"Demo User\",\n            \"email\": \"demo@example.com\"\n        }\n    }\n}"
             }
           ]
         },
@@ -110,7 +111,8 @@
                 "exec": [
                   "if (pm.response.code === 200) {",
                   "    var j = pm.response.json();",
-                  "    if (j.token) pm.collectionVariables.set('token', j.token);",
+                  "    var d = j.data || {};",
+                  "    if (d.token) pm.collectionVariables.set('token', d.token);",
                   "}"
                 ],
                 "type": "text/javascript"
@@ -149,7 +151,7 @@
                 { "key": "Content-Type", "value": "application/json; charset=utf-8" }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2OWM4MGQxNTMyZjI5YzEzMTNhMmY2NWQiLCJpYXQiOjE3NzQ3MTgyMzMsImV4cCI6MTc3NTMyMzAzM30.example\",\n    \"user\": {\n        \"id\": \"69c80d1532f29c1313a2f65d\",\n        \"name\": \"Demo User\",\n        \"email\": \"demo@example.com\"\n    }\n}"
+              "body": "{\n    \"success\": true,\n    \"data\": {\n        \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2OWM4MGQxNTMyZjI5YzEzMTNhMmY2NWQiLCJpYXQiOjE3NzQ3MTgyMzMsImV4cCI6MTc3NTMyMzAzM30.example\",\n        \"user\": {\n            \"id\": \"69c80d1532f29c1313a2f65d\",\n            \"name\": \"Demo User\",\n            \"email\": \"demo@example.com\"\n        }\n    }\n}"
             }
           ]
         }
@@ -182,7 +184,7 @@
                 { "key": "Content-Type", "value": "application/json; charset=utf-8" }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"count\": 1,\n    \"data\": [\n        {\n            \"_id\": \"69c80d1732f29c1313a2f661\",\n            \"name\": \"Demo item\",\n            \"price\": 9.99,\n            \"description\": \"Hello from API\",\n            \"createdAt\": \"2026-03-28T17:17:11.540Z\",\n            \"updatedAt\": \"2026-03-28T17:17:11.540Z\",\n            \"__v\": 0\n        }\n    ]\n}"
+              "body": "{\n    \"success\": true,\n    \"data\": {\n        \"items\": [\n            {\n                \"_id\": \"69c80d1732f29c1313a2f661\",\n                \"name\": \"Demo item\",\n                \"price\": 9.99,\n                \"description\": \"Hello from API\",\n                \"createdAt\": \"2026-03-28T17:17:11.540Z\",\n                \"updatedAt\": \"2026-03-28T17:17:11.540Z\",\n                \"__v\": 0\n            }\n        ],\n        \"count\": 1\n    }\n}"
             },
             {
               "id": "resp-items-list-empty",
@@ -199,7 +201,7 @@
                 { "key": "Content-Type", "value": "application/json; charset=utf-8" }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"count\": 0,\n    \"data\": []\n}"
+              "body": "{\n    \"success\": true,\n    \"data\": {\n        \"items\": [],\n        \"count\": 0\n    }\n}"
             }
           ]
         },
@@ -335,7 +337,7 @@
                 { "key": "Content-Type", "value": "application/json; charset=utf-8" }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"message\": \"Item deleted\"\n}"
+              "body": "{\n    \"success\": true,\n    \"data\": {\n        \"message\": \"Item deleted\"\n    }\n}"
             }
           ]
         }

@@ -21,13 +21,16 @@ if (config.nodeEnv !== 'test') {
 }
 
 app.get('/health', (req, res) => {
-  res.json({ ok: true });
+  res.json({ success: true, data: { ok: true } });
 });
 
 app.use('/api', routes);
 
-app.use((req, res, next) => {
-  res.status(404).json({ success: false, message: `Cannot ${req.method} ${req.path}` });
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: `Cannot ${req.method} ${req.originalUrl}`,
+  });
 });
 
 app.use(errorHandler);
