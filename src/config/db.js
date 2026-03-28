@@ -10,6 +10,7 @@ async function connectDatabase() {
     // Fail fast instead of hanging when MongoDB is not running
     serverSelectionTimeoutMS: 5000,
   });
+  console.log('Connected to MongoDB');
   return mongoose.connection;
 }
 

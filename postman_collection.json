@@ -1,0 +1,345 @@
+{
+  "info": {
+    "_postman_id": "b7e4a1c2-9d3f-4e8a-b1c2-backend-starter",
+    "name": "Backend Starter API",
+    "description": "Express + MongoDB starter: health, auth (JWT), and generic items CRUD.\n\n**Flow:** Run Register or Login (saves `token`). Run Create Item (saves `itemId`). Then Update/Delete Item.\n\nVariables: `baseUrl`, `token`, `itemId`, `testEmail`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" },
+    { "key": "itemId", "value": "REPLACE_AFTER_CREATE_ITEM" },
+    { "key": "testEmail", "value": "demo@example.com" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "Liveness check (no auth)."
+          },
+          "response": [
+            {
+              "id": "resp-health-200",
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/health"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json; charset=utf-8" }
+              ],
+              "cookie": [],
+              "body": "{\n    \"ok\": true\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var j = pm.response.json();",
+                  "    if (j.token) pm.collectionVariables.set('token', j.token);",
+                  "    if (j.user && j.user.email) pm.collectionVariables.set('testEmail', j.user.email);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo User\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"password123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Creates a user. Test script stores `token` and `testEmail` in collection variables."
+          },
+          "response": [
+            {
+              "id": "resp-register-201",
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Demo User\",\n  \"email\": \"demo@example.com\",\n  \"password\": \"password123\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{baseUrl}}/api/auth/register"
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json; charset=utf-8" }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2OWM4MGQxNTMyZjI5YzEzMTNhMmY2NWQiLCJpYXQiOjE3NzQ3MTgyMzEsImV4cCI6MTc3NTMyMzAzMX0.example\",\n    \"user\": {\n        \"id\": \"69c80d1532f29c1313a2f65d\",\n        \"name\": \"Demo User\",\n        \"email\": \"demo@example.com\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var j = pm.response.json();",
+                  "    if (j.token) pm.collectionVariables.set('token', j.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"password123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Returns JWT. Test script saves `token`."
+          },
+          "response": [
+            {
+              "id": "resp-login-200",
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"demo@example.com\",\n  \"password\": \"password123\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{baseUrl}}/api/auth/login"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json; charset=utf-8" }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2OWM4MGQxNTMyZjI5YzEzMTNhMmY2NWQiLCJpYXQiOjE3NzQ3MTgyMzMsImV4cCI6MTc3NTMyMzAzM30.example\",\n    \"user\": {\n        \"id\": \"69c80d1532f29c1313a2f65d\",\n        \"name\": \"Demo User\",\n        \"email\": \"demo@example.com\"\n    }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Items",
+      "item": [
+        {
+          "name": "GET All Items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/items",
+            "description": "Public list of items."
+          },
+          "response": [
+            {
+              "id": "resp-items-list-200",
+              "name": "200 OK (with data)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/items"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json; charset=utf-8" }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"count\": 1,\n    \"data\": [\n        {\n            \"_id\": \"69c80d1732f29c1313a2f661\",\n            \"name\": \"Demo item\",\n            \"price\": 9.99,\n            \"description\": \"Hello from API\",\n            \"createdAt\": \"2026-03-28T17:17:11.540Z\",\n            \"updatedAt\": \"2026-03-28T17:17:11.540Z\",\n            \"__v\": 0\n        }\n    ]\n}"
+            },
+            {
+              "id": "resp-items-list-empty",
+              "name": "200 OK (empty)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/items"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json; charset=utf-8" }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"count\": 0,\n    \"data\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST Create Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var j = pm.response.json();",
+                  "    if (j.data && j.data._id) pm.collectionVariables.set('itemId', j.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New item\",\n  \"price\": 19.99,\n  \"description\": \"Optional description\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/items",
+            "description": "Requires JWT. Only `name` is required; `price` and `description` optional. Test script saves `itemId`."
+          },
+          "response": [
+            {
+              "id": "resp-item-create-201",
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer <token>" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"New item\",\n  \"price\": 19.99,\n  \"description\": \"Optional description\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{baseUrl}}/api/items"
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json; charset=utf-8" }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"data\": {\n        \"name\": \"New item\",\n        \"price\": 19.99,\n        \"description\": \"Optional description\",\n        \"_id\": \"69c80d1732f29c1313a2f661\",\n        \"createdAt\": \"2026-03-28T17:17:11.540Z\",\n        \"updatedAt\": \"2026-03-28T17:17:11.540Z\",\n        \"__v\": 0\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT Update Item",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated text\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/items/{{itemId}}",
+            "description": "Partial update: send at least one of name, price, description. Set `itemId` after Create Item (or paste an _id)."
+          },
+          "response": [
+            {
+              "id": "resp-item-update-200",
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer <token>" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"Updated text\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{baseUrl}}/api/items/69c80d1732f29c1313a2f661"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json; charset=utf-8" }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"data\": {\n        \"_id\": \"69c80d1732f29c1313a2f661\",\n        \"name\": \"New item\",\n        \"price\": 19.99,\n        \"description\": \"Updated text\",\n        \"createdAt\": \"2026-03-28T17:17:11.540Z\",\n        \"updatedAt\": \"2026-03-28T17:18:00.000Z\",\n        \"__v\": 0\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "DELETE Item",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/items/{{itemId}}",
+            "description": "Requires JWT. Uses `itemId` variable."
+          },
+          "response": [
+            {
+              "id": "resp-item-delete-200",
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [{ "key": "Authorization", "value": "Bearer <token>" }],
+                "url": "{{baseUrl}}/api/items/69c80d1732f29c1313a2f661"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                { "key": "Content-Type", "value": "application/json; charset=utf-8" }
+              ],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"message\": \"Item deleted\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
